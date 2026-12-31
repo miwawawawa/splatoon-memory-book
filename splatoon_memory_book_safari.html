@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe6f0">
+<title>Splatoon Memory Book</title>
+<style>
+:root{--pink:#e95d9d;--ink:#57384b;--line:#f2bfd5}
+*{box-sizing:border-box}body{margin:0;background:#fff1f7;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+header{text-align:center;padding:28px 16px;background:linear-gradient(135deg,#ffd5e7,#fff7fb 60%,#ffe5d2);border-bottom:2px dashed #ee9fc2}
+.kicker{font-size:11px;letter-spacing:.2em;font-weight:900;color:#b84c80}.logo{font-size:35px;line-height:1.05;font-weight:1000;color:#d94e91;margin:10px 0}.sub{font-size:12px}
+main{max-width:720px;margin:auto;padding:16px 13px 40px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:16px;margin:13px 0;box-shadow:0 5px 18px #a84d7610}
+h2{font-size:16px;margin:0 0 12px}.hint{font-size:12px;line-height:1.7;color:#896d7d}
+.pick{display:block;padding:20px 12px;text-align:center;border:2px dashed #e98db7;background:#fff6fa;border-radius:15px;color:#bd4b82;font-weight:800}
+input[type=file]{display:block;width:100%;margin-top:12px;font-size:13px;color:#79536a}
+.row{display:flex;gap:10px}.field{flex:1;min-width:0}.field label{font-size:12px;font-weight:700}
+input[type=text],select{display:block;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fffafd;color:var(--ink);font-size:14px;margin-top:5px}
+button{border:0;border-radius:13px;padding:14px;font-weight:900;font-size:14px;width:100%;margin-top:11px}.primary{background:linear-gradient(135deg,#ed78ac,#d94e91);color:white}.secondary{background:#fff0f6;color:#b84c80;border:1px solid var(--line)}
+#status{font-size:12px;margin-top:10px;text-align:center;color:#a44a78;min-height:18px}
+#thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;border:2px solid white;box-shadow:0 2px 7px #57334a22}
+.preview{background:#f9dce9;padding:9px;border-radius:14px}canvas{display:block;width:100%;height:auto;border-radius:7px;background:white}
+.note{font-size:11px;color:#967c8b;line-height:1.6}
+@media(max-width:360px){.logo{font-size:29px}.row{gap:7px}}
+</style>
+</head>
+<body>
+<header><div class="kicker">MY YEAR IN SPLATOON</div><div class="logo">SPLATOON<br>MEMORY BOOK ♡</div><div class="sub">いっぱい遊んだ日々を、1枚の思い出に。</div></header>
+<main>
+<section class="panel">
+<h2>📸 ① 写真を選ぶ</h2>
+<div class="pick">写真アプリからスプラの写真を選んでね♡
+<input id="photos" type="file" accept="image/*" multiple>
+</div>
+<div id="status">まだ写真が選ばれていません</div><div id="thumbs"></div>
+<p class="hint">最大30枚選択できます。画像はこのページ内で処理し、サーバーには送信しません。</p>
+</section>
+<section class="panel">
+<h2>✏️ ② 表紙をカスタム</h2>
+<div class="row">
+<div class="field"><label>タイトル<input id="title" type="text" value="MY SPLATOON YEAR" maxlength="25"></label></div>
+<div class="field" style="max-width:105px"><label>年<input id="year" type="text" value="2026" maxlength="4"></label></div>
+</div>
+<div class="field" style="margin-top:10px"><label>ひとこと<input id="note" type="text" value="最高の仲間と、最高の思い出！" maxlength="40"></label></div>
+<div class="field" style="margin-top:10px"><label>カラー<select id="theme"><option value="pink">ピンク</option><option value="orange">オレンジ</option><option value="purple">ラベンダー</option><option value="mint">ミント</option></select></label></div>
+<button id="make" class="primary">✨ まとめ画像をつくる</button>
+</section>
+<section class="panel">
+<h2>💗 ③ 完成したら保存</h2>
+<div class="preview"><canvas id="poster" width="1200" height="1600"></canvas></div>
+<button id="save" class="primary">画像を保存する ↓</button>
+<p class="note">iPhoneでは保存ボタンのあと共有メニューが出た場合、「画像を保存」を選んでね。</p>
+</section>
+</main>
+<script>
+(() => {
+const $=id=>document.getElementById(id), picker=$('photos'), canvas=$('poster'), ctx=canvas.getContext('2d');
+let photos=[], urls=[];
+const themes={pink:['#ffe6f0','#ed78ad','#d84e91'],orange:['#ffead5','#f39a4b','#dc6b35'],purple:['#eee6ff','#a88be8','#7958bf'],mint:['#dff8ef','#70c9ae','#399c83']};
+function rounded(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+function draw(){
+ const [bg,accent,deep]=themes[$('theme').value];ctx.clearRect(0,0,1200,1600);ctx.fillStyle=bg;ctx.fillRect(0,0,1200,1600);
+ for(let i=0;i<90;i++){ctx.fillStyle=i%2?'#ffffff77':deep+'18';ctx.beginPath();ctx.arc((i*173)%1200,(i*293)%1600,3+i%3,0,Math.PI*2);ctx.fill()}
+ ctx.textAlign='center';ctx.fillStyle=deep;ctx.font='bold 27px sans-serif';ctx.fillText('✦ MY YEAR IN SPLATOON ✦',600,76);
+ rounded(65,105,1070,235,28,'#fff');
+ ctx.textAlign='left';ctx.fillStyle=deep;ctx.font='bold 65px sans-serif';ctx.fillText($('title').value.slice(0,23),100,205);
+ ctx.textAlign='right';ctx.fillStyle=accent;ctx.font='bold 100px sans-serif';ctx.fillText($('year').value.slice(0,4),1090,300);
+ ctx.textAlign='center';ctx.fillStyle=deep;ctx.font='bold 25px sans-serif';ctx.fillText($('note').value.slice(0,38),600,395);
+ ctx.save();ctx.translate(180,455);ctx.rotate(-.07);rounded(-10,-30,260,65,12,accent);ctx.fillStyle='#fff';ctx.font='bold 25px sans-serif';ctx.fillText('BEST MEMORIES ♡',120,12);ctx.restore();
+ if(!photos.length){rounded(65,515,1070,820,24,'#ffffffcc');ctx.fillStyle='#bd8aa1';ctx.font='bold 35px sans-serif';ctx.fillText('ここに写真が並ぶよ！',600,900);ctx.font='24px sans-serif';ctx.fillText('上から写真を選んでね ♡',600,955)}
+ else{
+  const n=Math.min(photos.length,12),cols=3,rows=Math.ceil(n/cols),gap=22,x0=75,y0=515,cw=(1050-gap*2)/3,ch=rows===1?650:Math.min(380,(790-gap*(rows-1))/rows);
+  for(let i=0;i<n;i++){const x=x0+(i%3)*(cw+gap),y=y0+Math.floor(i/3)*(ch+gap),im=photos[i];ctx.save();ctx.translate(x+cw/2,y+ch/2);ctx.rotate(i%2?.018:-.018);ctx.fillStyle='#fff';ctx.shadowColor='#63364b35';ctx.shadowBlur=13;ctx.shadowOffsetY=6;ctx.fillRect(-cw/2-9,-ch/2-9,cw+18,ch+35);ctx.shadowColor='transparent';const s=Math.max(cw/im.width,ch/im.height),sw=cw/s,sh=ch/s;ctx.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,-cw/2,-ch/2,cw,ch);ctx.fillStyle=deep;ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText(['PLAY!','GOOD GAME!','LOVE THIS!','GG ♡'][i%4],0,ch/2+25);ctx.restore()}
+ }
+ ctx.fillStyle=deep;ctx.font='bold 25px sans-serif';ctx.fillText('FRIENDS • BATTLES • LAUGHS • MEMORIES',600,1430);ctx.font='bold 22px sans-serif';ctx.fillText('THANK YOU FOR AN AMAZING YEAR! ♡',600,1490);
+ ctx.strokeStyle=accent;ctx.lineWidth=8;ctx.setLineDash([14,12]);ctx.strokeRect(25,25,1150,1550);ctx.setLineDash([]);
+}
+async function loadFile(file){
+ if(!file.type.startsWith('image/'))throw Error('画像ファイルではありません');
+ if('createImageBitmap' in window){try{return await createImageBitmap(file)}catch(e){}}
+ const url=URL.createObjectURL(file);urls.push(url);
+ return await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('画像を開けません'));im.src=url});
+}
+picker.addEventListener('change',async()=>{
+ photos=[];$('thumbs').replaceChildren();const selected=Array.from(picker.files||[]).slice(0,30);
+ $('status').textContent=`${selected.length}枚を読み込み中…`;
+ let ok=0;
+ for(const file of selected){try{
+  const im=await loadFile(file);photos.push(im);ok++;
+  const thumb=document.createElement('img');thumb.className='thumb';
+  if(file.type==='image/heic'||file.type==='image/heif'){thumb.alt='選択済み'}
+  else {const u=URL.createObjectURL(file);urls.push(u);thumb.src=u}
+  $('thumbs').appendChild(thumb);
+ }catch(e){}}
+ $('status').textContent=ok?`${ok}枚読み込めたよ！最大12枚をレイアウトするよ ♡`:'読み込めなかったよ。JPEGまたはPNGの写真でもう一度試してね。';
+ draw();
+});
+$('make').addEventListener('click',draw);
+['title','year','note','theme'].forEach(id=>$(id).addEventListener('input',draw));
+$('save').addEventListener('click',()=>{
+ draw();canvas.toBlob(async blob=>{
+  if(!blob){$('status').textContent='画像を作成できませんでした';return}
+  const file=new File([blob],'splatoon-memory-book.png',{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'Splatoon Memory Book'})}catch(e){}}
+  else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='splatoon-memory-book.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+ },'image/png');
+});
+draw();
+})();
+</script>
+</body></html>
